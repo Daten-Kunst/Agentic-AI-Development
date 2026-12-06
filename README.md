@@ -1,39 +1,40 @@
 # HR Onboarding AI Agent
 
-An AI assistant built in the **Dataiku Cloud** interface to automate new-hire HR questions. 
+An AI assistant built in the **Dataiku Cloud** interface to automate new-hire HR questions.
 
-## Objective
+## 🎯 Objective
 Instead of digging through folders or emailing HR for basic details, new employees can ask one assistant about company policies, their manager, and their onboarding steps.
 
-## Data Used
-This mini-project uses two types of synthetic HR data:
-* **Structured Data (`employee_directory`):** A tabular dataset containing employee IDs, departments, roles, and reporting managers.
-* **Unstructured Data (`hr-policy-documents`):** A managed folder of `.txt` HR policy documents covering topics such as PTO, leave rules, and hybrid work.
+## 📂 Data Used
+This project is a **prototype** built on realistic sample data provided by Dataiku (mock data modeled on real-world HR setups):
 
-## How It Was Built
-The project was built visually in Dataiku Cloud using a **Simple Visual Agent** (`hr_onboarding_assistant`) connected to external LLM APIs:
+* **Structured Data (`employee_directory`):** A table containing employee IDs, departments, roles, and reporting managers.
+* **Unstructured Data (`hr-policy-documents`):** A folder of `.txt` HR policy files covering topics like PTO, leave rules, and hybrid work.
 
-![Dataiku Project Flow](assets/flow.png)
+## ⚙️ How It Was Built
+The assistant (`hr_onboarding_assistant`) was built visually in Dataiku Cloud by combining **RAG (Retrieval-Augmented Generation)**, structured lookups, external LLM APIs, and modular skills:
 
-* **Knowledge Bank (`hr_policy_kb`):** Built by processing the `hr-policy-documents` folder through Dataiku's *Embed documents* recipe using Cohere's `embed-v4.0` model, making the text searchable via RAG.
-* **LLM Connection:** Powered by Cohere's `Command A` model via API to handle reasoning, tool selection, and grounded responses.
+![Dataiku Agentic Flow](Agentic%20Flow.png)
+
+* **LLM & Embedding APIs:** Connected external model APIs to Dataiku—tested with the **Google Gemini API** and deployed on the **Cohere API** (`Command A` for reasoning/tool calling and `embed-v4.0` for text embeddings).
+* **RAG Knowledge Bank (`hr_policy_kb`):** Turned the unstructured `.txt` policy folder into a searchable vector database so the agent retrieves answers directly from company documents instead of guessing.
 * **Agent Tools:**
-  * `lookup_employee` *(Dataset Lookup)* — retrieves exact employee records and manager names from `employee_directory`.
-  * `search_hr_policies` *(Knowledge Bank Search)* — searches `hr_policy_kb` to answer policy questions directly from source documents.
-* **Agent Skill (`new-hire-onboarding-checklist`):** A reusable markdown skill containing general and department-specific onboarding checklists.
+  * `lookup_employee` — queries the `employee_directory` dataset for exact employee and manager records.
+  * `search_hr_policies` — runs RAG searches across `hr_policy_kb` to answer policy questions.
+* **Agent Skill (`new-hire-onboarding-checklist`):** A standalone markdown skill containing general and department-specific onboarding checklists, loaded automatically only when a new hire asks for their onboarding steps.
 
-### Reusable Onboarding Skill
-Instead of hardcoding long checklists into the agent's main prompt, the onboarding steps are packaged as a standalone **Skill** (`SKILL.md`). The agent only loads the full checklist when a new hire asks for it, keeping responses focused and easy to maintain across departments.
+![Agent Skills](Agent%20Skills.png)
 
-![Onboarding Checklist Skill](assets/onboarding-skill.png)
+## 💬 Agent in Action
+When a new employee asks a question, the agent decides on its own which data source, tool, or skill to use—and can combine several in a single answer:
 
-## Agent in Action
-Depending on the question, the agent decides whether to query the employee dataset, search the policy documents, load the onboarding skill, or combine multiple sources in a single turn.
+![Agent Configuration and Live Test](Agent%20Configuration%20and%20Live%20Test.png)
 
-![Agent Configuration and Live Test](assets/agent-design.png)
-
-**Example queries handled by the agent:**
-* *Structured lookup:* "Who is listed as the manager for employee 1042?"
-* *Policy search (RAG):* "What is the company's hybrid work policy?"
-* *Skill + lookup:* "I'm joining as employee 1042. Can you give me my onboarding checklist and confirm who my manager is?"
-* *Multi-tool query:* "What is the hybrid work policy, and who is employee 1042's manager?"
+* **"Who is listed as the manager for employee 1042?"**
+  → Calls `lookup_employee` on the `employee_directory` dataset and returns the exact manager (*Priya Nair*).
+* **"What is the company's hybrid work policy?"**
+  → Runs a RAG search via `search_hr_policies` on `hr_policy_kb` and answers strictly from the policy document.
+* **"I'm joining as employee 1042. Can you give me my onboarding checklist and confirm who my manager is?"**
+  → Combines two sources in one reply: looks up the manager in `employee_directory` and loads the `new-hire-onboarding-checklist` skill to generate the tailored checklist.
+* **"What is the hybrid work policy, and who is employee 1042's manager?"**
+  → Triggers both `search_hr_policies` (RAG) and `lookup_employee` (structured lookup) in the same turn to answer both parts accurately.
