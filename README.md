@@ -16,17 +16,17 @@ The assistant (`hr_onboarding_assistant`) was built visually in Dataiku Cloud by
 
 ![Dataiku Agentic Flow](Agentic%20Flow.png)
 
-* **LLM & Embedding APIs:** Connected external model APIs to Dataiku—tested with the **Google Gemini API** and deployed on the **Cohere API** (`Command A` for reasoning/tool calling and `embed-v4.0` for text embeddings).
+* **LLM & Embedding APIs:** Connected external model APIs to Dataiku : **Google Gemini API** & **Cohere API**.
 * **RAG Knowledge Bank (`hr_policy_kb`):** Turned the unstructured `.txt` policy folder into a searchable vector database so the agent retrieves answers directly from company documents instead of guessing.
 * **Agent Tools:**
-  * `lookup_employee` — queries the `employee_directory` dataset for exact employee and manager records.
-  * `search_hr_policies` — runs RAG searches across `hr_policy_kb` to answer policy questions.
+  * `lookup_employee` : queries the `employee_directory` dataset for exact employee and manager records.
+  * `search_hr_policies` : runs RAG searches across `hr_policy_kb` to answer policy questions.
 * **Agent Skill (`new-hire-onboarding-checklist`):** A standalone markdown skill containing general and department-specific onboarding checklists, loaded automatically only when a new hire asks for their onboarding steps.
 
 ![Agent Skills](Agent%20Skills.png)
 
 ## 💬 Agent in Action
-When a new employee asks a question, the agent decides on its own which data source, tool, or skill to use—and can combine several in a single answer:
+When a new employee asks a question, the agent decides on its own which data source, tool, or skill to use, and can combine several in a single answer:
 
 ![Agent Configuration and Live Test](Agent%20Configuration%20and%20Live%20Test.png)
 
